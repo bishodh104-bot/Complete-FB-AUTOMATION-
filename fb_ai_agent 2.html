@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViralFlow AI — Facebook Page Agent</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #07090f;
+  --surface: #0e1018;
+  --surface2: #141720;
+  --surface3: #1a1f2e;
+  --border: #1f2535;
+  --border2: #252d44;
+  --accent: #4f72ff;
+  --accent2: #8b5cf6;
+  --accent3: #06b6d4;
+  --green: #10b981;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --gold: #fbbf24;
+  --pink: #ec4899;
+  --text: #f1f5f9;
+  --muted: #475569;
+  --muted2: #94a3b8;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 4px 24px rgba(0,0,0,.4);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:234px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;}
+.logo{padding:22px 18px 18px;border-bottom:1px solid var(--border);}
+.logo-icon{font-size:22px;margin-bottom:4px;}
+.logo-text{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:800;background:linear-gradient(135deg,#4f72ff,#8b5cf6,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:1.5px;text-transform:uppercase;}
+.nav{padding:14px 10px;flex:1;overflow-y:auto;}
+.nav-section{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;padding:10px 8px 5px;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--muted2);transition:all .15s;margin-bottom:1px;position:relative;user-select:none;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:rgba(79,114,255,.12);color:var(--accent);font-weight:500;}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:55%;background:var(--accent);border-radius:0 3px 3px 0;}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;background:var(--accent);color:#fff;}
+.nav-badge.green{background:var(--green);}
+.nav-badge.orange{background:var(--orange);}
+.nav-badge.red{background:var(--red);}
+.nav-badge.muted{background:var(--surface3);color:var(--muted2);}
+.sidebar-bottom{padding:14px;border-top:1px solid var(--border);}
+.agent-status{display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;border:1px solid var(--border);}
+.pulse-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.pulse-dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(16,185,129,.4);animation:pulse-anim 1.8s infinite;}
+.pulse-dot.off{background:var(--muted);}
+@keyframes pulse-anim{0%{box-shadow:0 0 0 0 rgba(16,185,129,.4)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.agent-status-label{font-size:11.5px;font-weight:600;color:var(--green);}
+.agent-status-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.agent-status-label.off{color:var(--muted);}
+
+/* MAIN */
+.main{margin-left:234px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{height:58px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 26px;gap:14px;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;flex:1;color:var(--text);}
+.topbar-title span{color:var(--accent);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.topbar-stat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:5px 12px;font-size:11.5px;color:var(--muted2);}
+.topbar-stat strong{color:var(--gold);font-size:12.5px;}
+.topbar-stat.green strong{color:var(--green);}
+
+.btn{padding:7px 15px;border-radius:var(--radius-sm);font-size:12.5px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#3d5ee8;transform:translateY(-1px);}
+.btn-success{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3);}
+.btn-success:hover{background:rgba(16,185,129,.25);}
+.btn-danger{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25);}
+.btn-danger:hover{background:rgba(239,68,68,.2);}
+.btn-ghost{background:var(--surface2);color:var(--muted2);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--accent);}
+.btn-purple{background:rgba(139,92,246,.15);color:var(--accent2);border:1px solid rgba(139,92,246,.3);}
+.btn-purple:hover{background:rgba(139,92,246,.25);}
+.btn-sm{padding:5px 11px;font-size:11.5px;}
+.btn-xs{padding:3px 9px;font-size:11px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none !important;}
+
+.content{padding:22px 26px;flex:1;}
+.page-view{display:none;}
+.page-view.active{display:block;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-title{font-size:13.5px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;}
+
+/* GRID */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden;}
+.stat-glow{position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.08;}
+.stat-label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600;}
+.stat-value{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:800;}
+.stat-value.blue{color:var(--accent);}
+.stat-value.purple{color:var(--accent2);}
+.stat-value.green{color:var(--green);}
+.stat-value.gold{color:var(--gold);}
+.stat-change{font-size:10.5px;margin-top:5px;color:var(--muted);}
+.stat-change.up{color:var(--green);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px;}
+
+/* INPUT */
+.input-group{margin-bottom:13px;}
+.input-label{font-size:11.5px;color:var(--muted2);margin-bottom:5px;display:block;font-weight:500;}
+.input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:8px 13px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border .15s;}
+.input:focus{border-color:var(--accent);}
+.input::placeholder{color:var(--muted);}
+select.input option{background:var(--surface2);}
+textarea.input{resize:vertical;min-height:80px;line-height:1.5;}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted);}
+.empty-icon{font-size:42px;margin-bottom:14px;opacity:.6;}
+.empty-title{font-size:15px;font-weight:600;color:var(--muted2);margin-bottom:6px;}
+.empty-sub{font-size:12.5px;line-height:1.6;max-width:340px;margin:0 auto 18px;}
+
+/* ALERT */
+.alert{padding:9px 13px;border-radius:var(--radius-sm);font-size:12px;margin-bottom:12px;line-height:1.5;}
+.alert-info{background:rgba(79,114,255,.08);border:1px solid rgba(79,114,255,.2);color:#93b4fb;}
+.alert-success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:#6ee7b7;}
+.alert-warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#fcd34d;}
+.alert-danger{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#fca5a5;}
+
+/* BADGE / TAG */
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.badge-blue{background:rgba(79,114,255,.15);color:var(--accent);}
+.badge-green{background:rgba(16,185,129,.15);color:var(--green);}
+.badge-purple{background:rgba(139,92,246,.15);color:var(--accent2);}
+.badge-orange{background:rgba(245,158,11,.15);color:var(--orange);}
+.badge-red{background:rgba(239,68,68,.15);color:var(--red);}
+.badge-muted{background:var(--surface3);color:var(--muted2);}
+.tag-viral{background:linear-gradient(135deg,#f97316,#ef4444);font-size:9.5px;color:#fff;padding:2px 7px;border-radius:20px;font-weight:700;}
+.tag-trending{background:linear-gradient(135deg,#4f72ff,#8b5cf6);font-size:9.5px;color:#fff;padding:2px 7px;border-radius:20px;font-weight:700;}
+
+/* SOURCE ITEMS */
+.source-item{display:flex;align-items:center;gap:11px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;transition:border-color .15s;}
+.source-item:hover{border-color:var(--border2);}
+.source-icon{font-size:18px;flex-shrink:0;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--surface3);}
+.source-info{flex:1;min-width:0;}
+.source-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.source-url{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+.source-actions{display:flex;gap:6px;flex-shrink:0;}
+
+/* PAGE CARDS */
+.page-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;margin-bottom:10px;display:flex;align-items:center;gap:13px;transition:border-color .15s;}
+.page-card:hover{border-color:var(--accent);}
+.page-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.page-details{flex:1;}
+.page-details .name{font-size:13.5px;font-weight:600;}
+.page-details .handle{font-size:11px;color:var(--muted);margin-top:2px;}
+.page-stats{display:flex;gap:14px;margin-top:6px;}
+.page-stat{font-size:11px;color:var(--muted2);}
+.page-stat strong{color:var(--green);}
+.page-actions{display:flex;gap:6px;}
+
+/* QUEUE ITEMS */
+.queue-item{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;}
+.queue-thumb{width:52px;height:52px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--surface3);}
+.queue-info{flex:1;min-width:0;}
+.queue-caption{font-size:12px;color:var(--muted2);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.queue-meta{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap;align-items:center;}
+.queue-tag{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--surface3);color:var(--muted2);}
+.queue-tag.hi{background:rgba(16,185,129,.12);color:var(--green);}
+.queue-tag.med{background:rgba(245,158,11,.12);color:var(--orange);}
+.queue-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;flex-shrink:0;}
+.st-sched{background:rgba(79,114,255,.12);color:var(--accent);}
+.st-live{background:rgba(16,185,129,.12);color:var(--green);}
+.st-done{background:var(--surface3);color:var(--muted);}
+.st-fail{background:rgba(239,68,68,.12);color:var(--red);}
+
+/* ACTIVITY FEED */
+.activity-item{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.activity-text{font-size:12.5px;color:var(--muted2);line-height:1.5;}
+.activity-text strong{color:var(--text);}
+.activity-time{font-size:10.5px;color:var(--muted);margin-top:2px;}
+
+/* ANALYSIS BARS */
+.analysis-bar{margin-bottom:11px;}
+.analysis-label{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;}
+.analysis-label span:last-child{color:var(--accent);font-weight:600;}
+.bar-track{height:5px;background:var(--surface2);border-radius:10px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:10px;transition:width 1s ease;}
+.bar-blue{background:linear-gradient(90deg,var(--accent),#818cf8);}
+.bar-green{background:linear-gradient(90deg,#059669,var(--green));}
+.bar-purple{background:linear-gradient(90deg,var(--accent2),#c084fc);}
+.bar-gold{background:linear-gradient(90deg,#d97706,var(--gold));}
+.bar-cyan{background:linear-gradient(90deg,#0891b2,var(--accent3));}
+
+/* TOGGLE */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.toggle-wrap:last-child{border-bottom:none;}
+.toggle-info{font-size:13px;}
+.toggle-info small{display:block;font-size:11px;color:var(--muted);margin-top:2px;}
+.toggle{width:38px;height:20px;background:var(--surface3);border-radius:20px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.toggle.on{background:var(--accent);}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;}
+.toggle.on::after{transform:translateX(18px);}
+
+/* SCHEDULE GRID */
+.schedule-grid{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:10px 0;}
+.sch-hour{height:26px;border-radius:4px;background:var(--surface3);cursor:pointer;transition:background .15s;position:relative;}
+.sch-hour.on{background:var(--accent);}
+.sch-hour:hover{opacity:.8;}
+.sch-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:5px;}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--surface2);padding:3px;border-radius:var(--radius-sm);width:fit-content;margin-bottom:18px;}
+.tab{padding:6px 14px;border-radius:7px;font-size:12.5px;cursor:pointer;color:var(--muted2);transition:all .15s;font-weight:500;user-select:none;}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.3);}
+
+/* MINI CHART */
+.mini-chart{display:flex;align-items:flex-end;gap:4px;height:54px;margin:10px 0;}
+.mini-bar{flex:1;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:3px 3px 0 0;opacity:.65;transition:opacity .2s;min-height:3px;}
+.mini-bar:hover{opacity:1;}
+
+/* LOADER */
+.loader{display:inline-block;width:13px;height:13px;border:2px solid rgba(79,114,255,.25);border-top-color:var(--accent);border-radius:50%;animation:spin .65s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:18px;padding:26px;width:490px;max-width:95vw;max-height:90vh;overflow-y:auto;position:relative;}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px;font-family:'Space Grotesk',sans-serif;}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;}
+.modal-close:hover{color:var(--text);}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+
+/* CHIP ROW */
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;}
+.chip{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;background:var(--surface2);border:1px solid var(--border);color:var(--muted2);cursor:pointer;transition:all .15s;user-select:none;}
+.chip.active{background:rgba(79,114,255,.12);border-color:var(--accent);color:var(--accent);}
+
+/* GROUP CARD */
+.group-card{display:flex;align-items:center;gap:11px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:7px;}
+.group-icon{font-size:18px;flex-shrink:0;}
+.group-info{flex:1;min-width:0;}
+.group-name{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.group-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+
+/* AI PREVIEW BOX */
+.ai-preview-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:10px;}
+
+/* STEP INDICATOR */
+.step-row{display:flex;gap:6px;margin-bottom:16px;}
+.step{flex:1;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);text-align:center;font-size:11px;}
+.step.done{border-color:var(--green);background:rgba(16,185,129,.06);color:var(--green);}
+.step.active{border-color:var(--accent);background:rgba(79,114,255,.06);color:var(--accent);}
+.step.pending{color:var(--muted);}
+
+/* REVENUE TABLE */
+.rev-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+.rev-row:last-child{border-bottom:none;}
+.rev-label{color:var(--muted2);}
+.rev-value{font-weight:600;color:var(--gold);}
+
+/* RESPONSIVE */
+@media(max-width:920px){
+  .sidebar{width:54px;}
+  .sidebar .logo-text,.sidebar .logo-sub,.nav-item span:not(.nav-icon),.nav-badge,.agent-status-label,.agent-status-sub{display:none;}
+  .main{margin-left:54px;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">ViralFlow AI</div>
+    <div class="logo-sub">Facebook Growth Agent</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Control</div>
+    <div class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard',this)">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </div>
+    <div class="nav-item" id="nav-agent" onclick="showPage('agent',this)">
+      <span class="nav-icon">🤖</span><span>AI Agent</span>
+      <span class="nav-badge green" id="badge-agent">OFF</span>
+    </div>
+    <div class="nav-item" id="nav-queue" onclick="showPage('queue',this)">
+      <span class="nav-icon">📅</span><span>Post Queue</span>
+      <span class="nav-badge orange" id="badge-queue">0</span>
+    </div>
+    <div class="nav-section" style="margin-top:10px;">Data Sources</div>
+    <div class="nav-item" id="nav-sources" onclick="showPage('sources',this)">
+      <span class="nav-icon">🔗</span><span>Content Sources</span>
+      <span class="nav-badge muted" id="badge-sources">0</span>
+    </div>
+    <div class="nav-section" style="margin-top:10px;">Facebook</div>
+    <div class="nav-item" id="nav-pages" onclick="showPage('pages',this)">
+      <span class="nav-icon">📘</span><span>My FB Pages</span>
+      <span class="nav-badge muted" id="badge-pages">0</span>
+    </div>
+    <div class="nav-item" id="nav-groups" onclick="showPage('groups',this)">
+      <span class="nav-icon">👥</span><span>Auto Crosspost</span>
+      <span class="nav-badge muted" id="badge-groups">0</span>
+    </div>
+    <div class="nav-section" style="margin-top:10px;">Insights</div>
+    <div class="nav-item" id="nav-analytics" onclick="showPage('analytics',this)">
+      <span class="nav-icon">📈</span><span>Analytics</span>
+    </div>
+    <div class="nav-item" id="nav-revenue" onclick="showPage('revenue',this)">
+      <span class="nav-icon">💰</span><span>Revenue</span>
+    </div>
+    <div class="nav-item" id="nav-settings" onclick="showPage('settings',this)">
+      <span class="nav-icon">⚙️</span><span>Settings</span>
+    </div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="agent-status" id="agent-status-bar">
+      <div class="pulse-dot off" id="main-pulse"></div>
+      <div>
+        <div class="agent-status-label off" id="agent-status-label">Agent Offline</div>
+        <div class="agent-status-sub" id="agent-status-sub">Configure &amp; launch</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">ViralFlow <span>AI Dashboard</span></div>
+    <div class="topbar-right">
+      <div class="topbar-stat">Next post: <strong id="countdown-top">--:--</strong></div>
+      <div class="topbar-stat green">Today: <strong id="today-revenue">$0</strong></div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('postNow')">⚡ Post Now</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page-view active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--accent)"></div>
+          <div class="stat-label">Est. Monthly Revenue</div>
+          <div class="stat-value blue" id="stat-revenue">$0</div>
+          <div class="stat-change" id="stat-revenue-sub">Add pages to start earning</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--accent2)"></div>
+          <div class="stat-label">Total Reach (7d)</div>
+          <div class="stat-value purple" id="stat-reach">0</div>
+          <div class="stat-change" id="stat-reach-sub">No posts yet</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--green)"></div>
+          <div class="stat-label">Posts Published (24h)</div>
+          <div class="stat-value green" id="stat-posts">0</div>
+          <div class="stat-change" id="stat-posts-sub">Agent not running</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-glow" style="background:var(--gold)"></div>
+          <div class="stat-label">Viral Posts (7d)</div>
+          <div class="stat-value gold" id="stat-viral">0</div>
+          <div class="stat-change" id="stat-viral-sub">—</div>
+        </div>
+      </div>
+
+      <!-- Setup wizard shown when nothing configured -->
+      <div id="setup-wizard">
+        <div class="alert alert-info" style="margin-bottom:18px;">
+          🚀 <strong>Welcome to ViralFlow AI!</strong> — Complete the setup steps below to start your automated USA Facebook monetization machine.
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🗺️ Quick Setup Guide</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="step-item" id="setup-step1">
+                <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                  <div style="width:26px;height:26px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;" id="step1-num">1</div>
+                  <div style="flex:1;">
+                    <div style="font-size:13px;font-weight:500;" id="step1-text">Connect your Facebook pages</div>
+                    <div style="font-size:11px;color:var(--muted);">Add pages you own &amp; want to post on</div>
+                  </div>
+                  <button class="btn btn-primary btn-sm" onclick="showPage('pages',document.getElementById('nav-pages'))">Go →</button>
+                </div>
+              </div>
+              <div class="step-item" id="setup-step2">
+                <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                  <div style="width:26px;height:26px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;" id="step2-num">2</div>
+                  <div style="flex:1;">
+                    <div style="font-size:13px;font-weight:500;" id="step2-text">Add content sources</div>
+                    <div style="font-size:11px;color:var(--muted);">FB pages or websites to scan for trending content</div>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" onclick="showPage('sources',document.getElementById('nav-sources'))">Go →</button>
+                </div>
+              </div>
+              <div class="step-item" id="setup-step3">
+                <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                  <div style="width:26px;height:26px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;" id="step3-num">3</div>
+                  <div style="flex:1;">
+                    <div style="font-size:13px;font-weight:500;">Add API Keys in Settings</div>
+                    <div style="font-size:11px;color:var(--muted);">Claude AI + Facebook Graph API access</div>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" onclick="showPage('settings',document.getElementById('nav-settings'))">Go →</button>
+                </div>
+              </div>
+              <div class="step-item">
+                <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                  <div style="width:26px;height:26px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;">4</div>
+                  <div style="flex:1;">
+                    <div style="font-size:13px;font-weight:500;">Launch the AI Agent</div>
+                    <div style="font-size:11px;color:var(--muted);">Turn on 24/7 automated posting &amp; crossposting</div>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" onclick="showPage('agent',document.getElementById('nav-agent'))">Go →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">💡 How It Works</div>
+            </div>
+            <div style="font-size:12.5px;color:var(--muted2);line-height:1.9;">
+              <p style="margin-bottom:8px;">① <strong style="color:var(--text);">Scan</strong> — Every hour the agent scrapes your source pages &amp; websites for posts with the most engagement.</p>
+              <p style="margin-bottom:8px;">② <strong style="color:var(--text);">Analyze</strong> — Claude AI scores each topic by US audience appeal, emotional triggers, shareability &amp; algorithm fit.</p>
+              <p style="margin-bottom:8px;">③ <strong style="color:var(--text);">Create</strong> — Rewrites captions with viral hooks, CTAs &amp; generates hyper-realistic image prompts optimized for the US.</p>
+              <p style="margin-bottom:8px;">④ <strong style="color:var(--text);">Post</strong> — Publishes automatically to all your pages at the best engagement times with FB algorithm triggers.</p>
+              <p>⑤ <strong style="color:var(--text);">Crosspost</strong> — Finds and posts to related USA Facebook groups to 10× reach &amp; ad revenue.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live dashboard shown when agent is running -->
+      <div id="live-dashboard" style="display:none;">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span>⚡</span> Live Agent Activity</div>
+              <span class="loader"></span>
+            </div>
+            <div id="activity-feed">
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--accent)"></div>
+                <div>
+                  <div class="activity-text">Agent started — scanning <strong id="act-source-count">0</strong> sources for content…</div>
+                  <div class="activity-time">Just now</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-header">
+                <div class="card-title"><span>💰</span> Revenue This Week</div>
+                <span style="font-size:12px;color:var(--green);" id="rev-week-change">—</span>
+              </div>
+              <div class="mini-chart" id="rev-chart">
+                <div class="mini-bar" style="height:20%"></div>
+                <div class="mini-bar" style="height:20%"></div>
+                <div class="mini-bar" style="height:20%"></div>
+                <div class="mini-bar" style="height:20%"></div>
+                <div class="mini-bar" style="height:20%"></div>
+                <div class="mini-bar" style="height:20%"></div>
+                <div class="mini-bar" style="height:20%"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><span>🎯</span> Algorithm Score</div>
+                <span style="font-size:20px;font-weight:800;color:var(--green);" id="algo-score">—</span>
+              </div>
+              <div id="algo-bars">
+                <div class="analysis-bar">
+                  <div class="analysis-label"><span>Emotional Trigger</span><span id="bar-emotion">0%</span></div>
+                  <div class="bar-track"><div class="bar-fill bar-blue" id="bar-emotion-fill" style="width:0%"></div></div>
+                </div>
+                <div class="analysis-bar">
+                  <div class="analysis-label"><span>US Audience Match</span><span id="bar-us">0%</span></div>
+                  <div class="bar-track"><div class="bar-fill bar-green" id="bar-us-fill" style="width:0%"></div></div>
+                </div>
+                <div class="analysis-bar">
+                  <div class="analysis-label"><span>Share Probability</span><span id="bar-share">0%</span></div>
+                  <div class="bar-track"><div class="bar-fill bar-purple" id="bar-share-fill" style="width:0%"></div></div>
+                </div>
+                <div class="analysis-bar">
+                  <div class="analysis-label"><span>Comment Bait</span><span id="bar-comment">0%</span></div>
+                  <div class="bar-track"><div class="bar-fill bar-gold" id="bar-comment-fill" style="width:0%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AI AGENT ===== -->
+    <div class="page-view" id="page-agent">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🤖 Agent Control Center</div>
+            <div id="agent-badge-big" class="badge badge-muted">OFFLINE</div>
+          </div>
+          <div id="agent-no-config" class="alert alert-warn" style="display:none;">
+            ⚠️ <strong>Setup required:</strong> Add at least 1 Facebook page and 1 content source before starting the agent.
+          </div>
+          <div style="padding:14px 0;">
+            <div class="toggle-wrap">
+              <div class="toggle-info">
+                <strong>Auto-Post Every Hour (24/7)</strong>
+                <small>Scans sources &amp; posts the best content automatically</small>
+              </div>
+              <div class="toggle on" id="toggle-autopost" onclick="toggleSetting(this,'autopost')"></div>
+            </div>
+            <div class="toggle-wrap">
+              <div class="toggle-info">
+                <strong>AI Caption Rewriting</strong>
+                <small>Rewrites captions with viral hooks &amp; US-focused tone</small>
+              </div>
+              <div class="toggle on" id="toggle-caption" onclick="toggleSetting(this,'caption')"></div>
+            </div>
+            <div class="toggle-wrap">
+              <div class="toggle-info">
+                <strong>AI Image Prompt Generation</strong>
+                <small>Creates hyper-realistic image prompts per content</small>
+              </div>
+              <div class="toggle on" id="toggle-image" onclick="toggleSetting(this,'image')"></div>
+            </div>
+            <div class="toggle-wrap">
+              <div class="toggle-info">
+                <strong>Auto Crosspost to Groups</strong>
+                <small>Find &amp; post to related US Facebook groups</small>
+              </div>
+              <div class="toggle on" id="toggle-crosspost" onclick="toggleSetting(this,'crosspost')"></div>
+            </div>
+            <div class="toggle-wrap">
+              <div class="toggle-info">
+                <strong>US Audience Targeting</strong>
+                <small>Optimize all content for American viewers</small>
+              </div>
+              <div class="toggle on" id="toggle-us" onclick="toggleSetting(this,'us')"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px;">
+            <button class="btn btn-success" style="flex:1;" id="btn-start-agent" onclick="startAgent()">▶ Start Agent</button>
+            <button class="btn btn-danger" style="flex:1;" id="btn-stop-agent" onclick="stopAgent()" style="display:none;">⏹ Stop Agent</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⏰ Posting Schedule</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted2);margin-bottom:8px;">Click hours to enable/disable. Green = active posting hour (ET timezone).</div>
+          <div class="schedule-grid" id="scheduleGrid"></div>
+          <div class="sch-labels"><span>12AM</span><span>6AM</span><span>12PM</span><span>6PM</span><span>11PM</span></div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" onclick="schedAll()">Enable All</button>
+            <button class="btn btn-ghost btn-sm" onclick="schedPeak()">Peak Hours Only</button>
+            <button class="btn btn-ghost btn-sm" onclick="schedNone()">Clear All</button>
+          </div>
+          <div style="margin-top:14px;">
+            <div class="input-group">
+              <div class="input-label">Posting Frequency</div>
+              <select class="input" id="post-freq">
+                <option value="60">Every 1 hour (24 posts/day)</option>
+                <option value="120">Every 2 hours (12 posts/day)</option>
+                <option value="180">Every 3 hours (8 posts/day)</option>
+                <option value="360">Every 6 hours (4 posts/day)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🧠 AI Content Preview &amp; Generator</div>
+          <button class="btn btn-primary btn-sm" onclick="generatePreview()">🔄 Generate Preview</button>
+        </div>
+        <div id="ai-preview-area">
+          <div class="empty-state" style="padding:30px 20px;">
+            <div class="empty-icon">🧠</div>
+            <div class="empty-title">No Preview Yet</div>
+            <div class="empty-sub">Click "Generate Preview" to see how the AI will create content from your sources — image prompt, caption, algorithm score.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SOURCES ===== -->
+    <div class="page-view" id="page-sources">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div class="card-title">➕ Add New Content Source</div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+          <div style="flex:2;min-width:220px;" class="input-group" style="margin:0;">
+            <div class="input-label">Facebook Page URL or Website URL</div>
+            <input class="input" id="new-source-url" placeholder="e.g. facebook.com/bbcnews or buzzfeed.com/us">
+          </div>
+          <div style="flex:1;min-width:160px;" class="input-group" style="margin:0;">
+            <div class="input-label">Source Type</div>
+            <select class="input" id="new-source-type">
+              <option value="fb">📘 Facebook Page</option>
+              <option value="web">🌐 Website / Blog</option>
+              <option value="rss">📡 RSS Feed</option>
+            </select>
+          </div>
+          <div style="flex:1;min-width:160px;" class="input-group" style="margin:0;">
+            <div class="input-label">Niche / Category</div>
+            <select class="input" id="new-source-niche">
+              <option value="news">📰 News &amp; Current Events</option>
+              <option value="humor">😂 Humor &amp; Entertainment</option>
+              <option value="inspire">💪 Inspiration &amp; Motivation</option>
+              <option value="facts">🤯 Interesting Facts</option>
+              <option value="pets">🐾 Pets &amp; Animals</option>
+              <option value="food">🍔 Food &amp; Recipes</option>
+              <option value="lifestyle">🏡 Lifestyle &amp; DIY</option>
+              <option value="sports">🏈 Sports</option>
+              <option value="politics">🇺🇸 Politics &amp; Society</option>
+              <option value="tech">💻 Tech &amp; Science</option>
+              <option value="other">🔖 Other</option>
+            </select>
+          </div>
+          <div style="flex-shrink:0;padding-bottom:1px;">
+            <button class="btn btn-primary" onclick="addSource()">+ Add Source</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sources-empty" class="empty-state">
+        <div class="empty-icon">🔗</div>
+        <div class="empty-title">No sources added yet</div>
+        <div class="empty-sub">Paste a Facebook page URL or website above. The agent will scan it every hour and extract the highest-engagement content to repurpose for your pages.</div>
+        <button class="btn btn-primary" onclick="document.getElementById('new-source-url').focus()">Add Your First Source</button>
+      </div>
+
+      <div id="sources-list" style="display:none;">
+        <div class="grid-2">
+          <div>
+            <div class="card-title" style="margin-bottom:12px;">📘 Facebook Page Sources <span class="badge badge-blue" id="fb-sources-count">0</span></div>
+            <div id="fb-sources-container">
+              <div class="empty-state" style="padding:24px;" id="fb-sources-empty">
+                <div style="font-size:28px;margin-bottom:8px;">📘</div>
+                <div style="font-size:12px;color:var(--muted);">No Facebook page sources yet</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card-title" style="margin-bottom:12px;">🌐 Website Sources <span class="badge badge-purple" id="web-sources-count">0</span></div>
+            <div id="web-sources-container">
+              <div class="empty-state" style="padding:24px;" id="web-sources-empty">
+                <div style="font-size:28px;margin-bottom:8px;">🌐</div>
+                <div style="font-size:12px;color:var(--muted);">No website sources yet</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGES ===== -->
+    <div class="page-view" id="page-pages">
+      <div class="alert alert-info">📘 Connect the Facebook pages you own. The agent will auto-post to all connected pages every hour. Use the Graph API token from your Facebook Developer account.</div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div class="card-title">📘 Connect a Facebook Page</div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+          <div style="flex:2;min-width:200px;">
+            <div class="input-label">Page Name</div>
+            <input class="input" id="new-page-name" placeholder="e.g. USA Viral Daily">
+          </div>
+          <div style="flex:2;min-width:200px;">
+            <div class="input-label">Page ID or Username</div>
+            <input class="input" id="new-page-id" placeholder="e.g. 123456789 or USAViralDaily">
+          </div>
+          <div style="flex:3;min-width:240px;">
+            <div class="input-label">Page Access Token (from Facebook Developers)</div>
+            <input class="input" id="new-page-token" placeholder="EAABx...">
+          </div>
+          <div style="flex:1;min-width:120px;">
+            <div class="input-label">Niche</div>
+            <select class="input" id="new-page-niche">
+              <option>📰 News</option>
+              <option>😂 Humor</option>
+              <option>💪 Motivation</option>
+              <option>🐾 Pets</option>
+              <option>🍔 Food</option>
+              <option>🏡 Lifestyle</option>
+              <option>🇺🇸 Political</option>
+              <option>🔖 General</option>
+            </select>
+          </div>
+          <div style="flex-shrink:0;padding-bottom:1px;">
+            <button class="btn btn-primary" onclick="addPage()">+ Connect Page</button>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+          <div style="height:1px;flex:1;background:var(--border);"></div>
+          <span style="font-size:11px;color:var(--muted);">OR</span>
+          <div style="height:1px;flex:1;background:var(--border);"></div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-ghost" style="width:100%;justify-content:center;padding:10px;" onclick="openModal('fbLogin')">
+            📘 Login with Facebook &amp; Auto-Import Pages
+          </button>
+        </div>
+      </div>
+
+      <div id="pages-empty" class="empty-state">
+        <div class="empty-icon">📘</div>
+        <div class="empty-title">No pages connected yet</div>
+        <div class="empty-sub">Connect your Facebook pages above. The agent will post to all of them simultaneously — every single hour, 24/7.</div>
+        <button class="btn btn-primary" onclick="document.getElementById('new-page-name').focus()">Connect First Page</button>
+      </div>
+
+      <div id="pages-list" style="display:none;">
+        <div class="card-header" style="margin-bottom:12px;">
+          <div class="card-title">Connected Pages <span class="badge badge-blue" id="pages-count-label">0</span></div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('postNow')">⚡ Post to All Now</button>
+        </div>
+        <div id="pages-container"></div>
+      </div>
+    </div>
+
+    <!-- ===== GROUPS ===== -->
+    <div class="page-view" id="page-groups">
+      <div class="alert alert-info">👥 The agent auto-discovers US Facebook groups related to your pages and crossposts to them to massively boost reach &amp; revenue.</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔍 Auto-Discover Groups</div>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Topic / Keyword to find groups for</div>
+            <input class="input" id="group-keyword" placeholder="e.g. USA news, funny memes, pet lovers">
+          </div>
+          <div class="input-group">
+            <div class="input-label">Country Target</div>
+            <select class="input">
+              <option>🇺🇸 United States (USA)</option>
+              <option>🇺🇸 USA + Canada</option>
+              <option>🌎 All English-speaking</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Minimum Group Members</div>
+            <select class="input">
+              <option>10,000+</option>
+              <option>50,000+</option>
+              <option>100,000+</option>
+              <option>500,000+</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" onclick="discoverGroups()">🔍 Discover Groups</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚙️ Crosspost Settings</div>
+          </div>
+          <div class="toggle-wrap">
+            <div class="toggle-info">Auto-crosspost all posts<small>Post to discovered groups immediately</small></div>
+            <div class="toggle on" onclick="toggleSetting(this,'autogroup')"></div>
+          </div>
+          <div class="toggle-wrap">
+            <div class="toggle-info">Smart group matching<small>Only crosspost if group topic matches content</small></div>
+            <div class="toggle on" onclick="toggleSetting(this,'smartgroup')"></div>
+          </div>
+          <div class="toggle-wrap">
+            <div class="toggle-info">Avoid duplicate posting<small>Track which groups already got a post</small></div>
+            <div class="toggle on" onclick="toggleSetting(this,'dedup')"></div>
+          </div>
+          <div style="margin-top:12px;">
+            <div class="input-label">Max groups per post</div>
+            <select class="input">
+              <option>10 groups</option>
+              <option>25 groups</option>
+              <option>50 groups</option>
+              <option>100 groups</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="groups-empty" class="empty-state">
+        <div class="empty-icon">👥</div>
+        <div class="empty-title">No groups added yet</div>
+        <div class="empty-sub">Use the discovery tool above to find high-traffic USA Facebook groups. The agent will crosspost every viral piece of content to them — multiplying your reach by 10–50×.</div>
+      </div>
+
+      <div id="groups-list" style="display:none;">
+        <div class="card-header" style="margin-bottom:12px;">
+          <div class="card-title">Discovered Groups <span class="badge badge-green" id="groups-count-label">0</span></div>
+        </div>
+        <div id="groups-container"></div>
+      </div>
+    </div>
+
+    <!-- ===== POST QUEUE ===== -->
+    <div class="page-view" id="page-queue">
+      <div class="card-header" style="margin-bottom:16px;">
+        <div class="card-title">📅 Post Queue</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="openModal('postNow')">⚡ Add Post Now</button>
+          <button class="btn btn-ghost btn-sm" onclick="clearDonePosts()">🗑 Clear Done</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="filterQueue('all',this)">All</div>
+        <div class="tab" onclick="filterQueue('scheduled',this)">Scheduled</div>
+        <div class="tab" onclick="filterQueue('done',this)">Done</div>
+        <div class="tab" onclick="filterQueue('failed',this)">Failed</div>
+      </div>
+
+      <div id="queue-empty" class="empty-state">
+        <div class="empty-icon">📅</div>
+        <div class="empty-title">Queue is empty</div>
+        <div class="empty-sub">When the agent is running it auto-fills the queue with AI-generated posts every hour. You can also click "Post Now" to generate and add a post manually.</div>
+        <button class="btn btn-primary" onclick="openModal('postNow')">⚡ Generate Post Now</button>
+      </div>
+
+      <div id="queue-list" style="display:none;">
+        <div id="queue-container"></div>
+      </div>
+    </div>
+
+    <!-- ===== ANALYTICS ===== -->
+    <div class="page-view" id="page-analytics">
+      <div id="analytics-empty" class="empty-state">
+        <div class="empty-icon">📈</div>
+        <div class="empty-title">No analytics yet</div>
+        <div class="empty-sub">Start the agent and publish your first posts. Analytics on reach, engagement, virality &amp; audience data will appear here automatically.</div>
+        <button class="btn btn-primary" onclick="showPage('agent',document.getElementById('nav-agent'))">Start the Agent →</button>
+      </div>
+      <div id="analytics-live" style="display:none;">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Total Impressions</div>
+            <div class="stat-value blue" id="an-impressions">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Avg Engagement Rate</div>
+            <div class="stat-value green" id="an-engage">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Viral Posts</div>
+            <div class="stat-value gold" id="an-viral">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Groups Crossposted</div>
+            <div class="stat-value purple" id="an-groups">0</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">🏆 Top Performing Posts</div></div>
+            <div id="top-posts-container"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">🎯 Algorithm Performance</div></div>
+            <div class="analysis-bar">
+              <div class="analysis-label"><span>Avg Emotional Trigger</span><span id="an-emotion">—</span></div>
+              <div class="bar-track"><div class="bar-fill bar-blue" id="an-emotion-bar" style="width:0%"></div></div>
+            </div>
+            <div class="analysis-bar">
+              <div class="analysis-label"><span>US Audience Match</span><span id="an-us">—</span></div>
+              <div class="bar-track"><div class="bar-fill bar-green" id="an-us-bar" style="width:0%"></div></div>
+            </div>
+            <div class="analysis-bar">
+              <div class="analysis-label"><span>Share Rate</span><span id="an-share">—</span></div>
+              <div class="bar-track"><div class="bar-fill bar-purple" id="an-share-bar" style="width:0%"></div></div>
+            </div>
+            <div class="analysis-bar">
+              <div class="analysis-label"><span>Comment Bait</span><span id="an-cbait">—</span></div>
+              <div class="bar-track"><div class="bar-fill bar-gold" id="an-cbait-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REVENUE ===== -->
+    <div class="page-view" id="page-revenue">
+      <div id="revenue-empty" class="empty-state">
+        <div class="empty-icon">💰</div>
+        <div class="empty-title">No revenue data yet</div>
+        <div class="empty-sub">Once your pages start generating ad revenue through Facebook's monetization program, your earnings will be tracked here. Target: $50,000+/month.</div>
+        <button class="btn btn-primary" onclick="showPage('pages',document.getElementById('nav-pages'))">Connect Your Pages →</button>
+      </div>
+      <div id="revenue-live" style="display:none;">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Today's Revenue</div>
+            <div class="stat-value gold" id="rv-today">$0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">This Week</div>
+            <div class="stat-value green" id="rv-week">$0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">This Month</div>
+            <div class="stat-value blue" id="rv-month">$0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Projected Monthly</div>
+            <div class="stat-value purple" id="rv-projected">$0</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💰 Revenue by Page</div></div>
+          <div id="revenue-by-page"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div class="page-view" id="page-settings">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔑 API Keys</div></div>
+          <div class="alert alert-info">Keys are stored locally in your browser only — never sent to any server except the respective APIs.</div>
+          <div class="input-group">
+            <div class="input-label">Anthropic / Claude API Key (for AI content generation)</div>
+            <input class="input" type="password" id="setting-anthropic-key" placeholder="sk-ant-...">
+          </div>
+          <div class="input-group">
+            <div class="input-label">Facebook App ID (from developers.facebook.com)</div>
+            <input class="input" id="setting-fb-app-id" placeholder="Your App ID">
+          </div>
+          <div class="input-group">
+            <div class="input-label">Facebook App Secret</div>
+            <input class="input" type="password" id="setting-fb-secret" placeholder="Your App Secret">
+          </div>
+          <div class="input-group">
+            <div class="input-label">Image Generation API (optional — e.g. Replicate key)</div>
+            <input class="input" type="password" id="setting-image-key" placeholder="r8_...">
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Save Keys</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🇺🇸 US Targeting Settings</div></div>
+          <div class="input-group">
+            <div class="input-label">Primary Target Audience</div>
+            <select class="input" id="setting-audience">
+              <option>🇺🇸 United States — All Ages</option>
+              <option>🇺🇸 United States — 25-54 (Highest CPM)</option>
+              <option>🇺🇸 United States — 18-34</option>
+              <option>🇺🇸 United States — 35-65+</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Content Tone for US Audience</div>
+            <select class="input" id="setting-tone">
+              <option>Patriotic &amp; Emotional</option>
+              <option>Funny &amp; Relatable</option>
+              <option>Shocking &amp; Surprising</option>
+              <option>Inspirational &amp; Feel-good</option>
+              <option>News &amp; Informational</option>
+              <option>Mixed (AI decides best)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Post Language</div>
+            <select class="input">
+              <option>🇺🇸 American English</option>
+              <option>🇺🇸 Casual US English (slang ok)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Minimum Viral Score to Post (0-100)</div>
+            <input class="input" type="number" id="setting-min-score" value="70" min="0" max="100">
+          </div>
+          <div class="input-group">
+            <div class="input-label">System Prompt Addition (optional)</div>
+            <textarea class="input" id="setting-prompt-add" placeholder="Any extra instructions for the AI (e.g. 'always mention God and family', 'include US flag emoji')…"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0;">
+        <div class="card-header"><div class="card-title">📘 Facebook Algorithm Triggers (Auto-Applied)</div></div>
+        <div class="alert alert-success">✅ These triggers are automatically injected into every post by the AI to maximize reach &amp; revenue.</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+          <div style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);font-size:12px;">
+            <div style="font-weight:600;margin-bottom:4px;">💬 Comment Bait</div>
+            <div style="color:var(--muted);">Questions that spark debate and drive comments to boost ranking</div>
+          </div>
+          <div style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);font-size:12px;">
+            <div style="font-weight:600;margin-bottom:4px;">🔗 Share Triggers</div>
+            <div style="color:var(--muted);">"Tag someone who…" / "Share if you agree" phrases</div>
+          </div>
+          <div style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);font-size:12px;">
+            <div style="font-weight:600;margin-bottom:4px;">😮 Emotional Hooks</div>
+            <div style="color:var(--muted);">Nostalgia, pride, outrage, joy — strong emotions = more engagement</div>
+          </div>
+          <div style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);font-size:12px;">
+            <div style="font-weight:600;margin-bottom:4px;">⏰ Urgency / FOMO</div>
+            <div style="color:var(--muted);">Time-sensitive language to drive immediate interactions</div>
+          </div>
+          <div style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);font-size:12px;">
+            <div style="font-weight:600;margin-bottom:4px;">🖼 Hyper-Realistic Images</div>
+            <div style="color:var(--muted);">Photorealistic AI images stop the scroll &amp; drive more views</div>
+          </div>
+          <div style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);font-size:12px;">
+            <div style="font-weight:600;margin-bottom:4px;">🇺🇸 US Identity Hooks</div>
+            <div style="color:var(--muted);">American pride, flag emojis, "God Bless America" phrases etc.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Post Now Modal -->
+<div class="modal-overlay" id="modal-postNow">
+  <div class="modal">
+    <div class="modal-title">⚡ Generate &amp; Post Now</div>
+    <button class="modal-close" onclick="closeModal('postNow')">✕</button>
+    <div id="post-now-needs-setup" class="alert alert-warn" style="display:none;">
+      ⚠️ Add at least 1 Facebook page and 1 content source before posting.
+    </div>
+    <div id="post-now-form">
+      <div class="input-group">
+        <div class="input-label">Post To (select pages)</div>
+        <div class="chip-row" id="modal-page-chips"></div>
+      </div>
+      <div class="input-group" style="margin-top:12px;">
+        <div class="input-label">Topic Override (optional — leave blank for AI to decide)</div>
+        <input class="input" id="modal-topic" placeholder="e.g. Fourth of July, cute puppies, American manufacturing…">
+      </div>
+      <div class="input-group">
+        <div class="input-label">Crosspost to Groups?</div>
+        <select class="input" id="modal-crosspost">
+          <option>Yes — auto-crosspost to all discovered groups</option>
+          <option>No — pages only</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;" id="btn-generate-post" onclick="runPost()">🚀 Generate &amp; Post</button>
+        <button class="btn btn-ghost" onclick="closeModal('postNow')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FB Login Modal -->
+<div class="modal-overlay" id="modal-fbLogin">
+  <div class="modal">
+    <div class="modal-title">📘 Facebook Login</div>
+    <button class="modal-close" onclick="closeModal('fbLogin')">✕</button>
+    <div class="alert alert-info">Clicking below will open Facebook's OAuth flow. Make sure your App ID is saved in Settings first.</div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;font-size:14px;margin-bottom:12px;" onclick="fbOAuth()">
+      📘 Continue with Facebook
+    </button>
+    <div class="divider"></div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.7;">
+      <strong style="color:var(--muted2);">Required permissions:</strong><br>
+      pages_manage_posts · pages_read_engagement · pages_show_list · publish_to_groups<br><br>
+      After login, all pages you manage will be imported automatically.
+    </div>
+  </div>
+</div>
+
+<!-- Post Success Modal -->
+<div class="modal-overlay" id="modal-postSuccess">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:50px;margin-bottom:12px;">🚀</div>
+    <div class="modal-title" style="justify-content:center;">Posted Successfully!</div>
+    <div id="post-success-msg" style="color:var(--muted2);font-size:13px;margin-bottom:14px;"></div>
+    <div class="alert alert-success" id="post-success-reach" style="text-align:left;"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px;justify-content:center;" onclick="closeModal('postSuccess')">Done</button>
+  </div>
+</div>
+
+<!-- Discover Groups Result Modal -->
+<div class="modal-overlay" id="modal-groupResults">
+  <div class="modal">
+    <div class="modal-title">👥 Groups Found</div>
+    <button class="modal-close" onclick="closeModal('groupResults')">✕</button>
+    <div id="group-results-container"></div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="btn btn-success" style="flex:1;" onclick="addAllGroups()">✅ Add All Groups</button>
+      <button class="btn btn-ghost" onclick="closeModal('groupResults')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+const STATE = {
+  sources: [],       // {id, url, name, type, niche, active}
+  pages: [],         // {id, name, pageId, token, niche, followers, postsToday, revenue}
+  groups: [],        // {id, name, members, topic, active}
+  queue: [],         // {id, caption, imagePrompt, pages, score, status, time, reach}
+  settings: {
+    anthropicKey: '',
+    fbAppId: '',
+    fbSecret: '',
+    imageKey: '',
+    audience: '',
+    tone: 'Mixed',
+    minScore: 70,
+    promptAdd: '',
+    autopost: true,
+    caption: true,
+    image: true,
+    crosspost: true,
+    us: true,
+    autogroup: true,
+    smartgroup: true,
+    dedup: true
+  },
+  agentRunning: false,
+  agentInterval: null,
+  countdownInterval: null,
+  nextPostSecs: 0,
+  stats: { revenue: 0, reach: 0, posts: 0, viral: 0, impressions: 0, engageRate: 0, crosspostCount: 0 },
+  pendingGroups: []
+};
+
+// ===== NAV =====
+function showPage(name, el) {
+  document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  // special logic
+  if (name === 'queue') renderQueue();
+  if (name === 'pages') renderPages();
+  if (name === 'sources') renderSources();
+  if (name === 'groups') renderGroups();
+}
+
+// ===== TOGGLE SETTINGS =====
+function toggleSetting(el, key) {
+  el.classList.toggle('on');
+  STATE.settings[key] = el.classList.contains('on');
+}
+
+// ===== SCHEDULE GRID =====
+const peakHours = [7,8,9,11,12,13,17,18,19,20,21];
+(function buildSchedule(){
+  const g = document.getElementById('scheduleGrid');
+  for(let h=0;h<24;h++){
+    const d = document.createElement('div');
+    d.className = 'sch-hour' + (true ? ' on' : '');
+    d.title = `${h}:00 ET`;
+    d.classList.add('on');
+    d.addEventListener('click', () => d.classList.toggle('on'));
+    g.appendChild(d);
+  }
+})();
+function schedAll(){ document.querySelectorAll('.sch-hour').forEach(h=>h.classList.add('on')); }
+function schedNone(){ document.querySelectorAll('.sch-hour').forEach(h=>h.classList.remove('on')); }
+function schedPeak(){
+  document.querySelectorAll('.sch-hour').forEach((h,i)=>{
+    h.classList.toggle('on', peakHours.includes(i));
+  });
+}
+
+// ===== ADD SOURCE =====
+function addSource() {
+  const url = document.getElementById('new-source-url').value.trim();
+  if(!url){ alert('Please enter a URL'); return; }
+  const type = document.getElementById('new-source-type').value;
+  const niche = document.getElementById('new-source-niche').value;
+  const typeKey = document.getElementById('new-source-type').options[document.getElementById('new-source-type').selectedIndex].value;
+  const name = url.replace(/https?:\/\//,'').replace(/www\./,'').split('/')[0].replace(/^facebook\.com\//,'').substring(0,32);
+  const src = { id: Date.now(), url, name, type: typeKey, niche, active: true };
+  STATE.sources.push(src);
+  document.getElementById('new-source-url').value = '';
+  renderSources();
+  updateBadges();
+  checkSetupProgress();
+}
+
+function renderSources() {
+  const total = STATE.sources.length;
+  const hasAny = total > 0;
+  document.getElementById('sources-empty').style.display = hasAny ? 'none' : '';
+  document.getElementById('sources-list').style.display = hasAny ? '' : 'none';
+  if(!hasAny) return;
+
+  const fbSrcs = STATE.sources.filter(s=>s.type==='fb');
+  const webSrcs = STATE.sources.filter(s=>s.type!=='fb');
+  document.getElementById('fb-sources-count').textContent = fbSrcs.length;
+  document.getElementById('web-sources-count').textContent = webSrcs.length;
+
+  renderSourcesList('fb-sources-container', fbSrcs, 'fb-sources-empty', '📘');
+  renderSourcesList('web-sources-container', webSrcs, 'web-sources-empty', '🌐');
+}
+
+function renderSourcesList(containerId, sources, emptyId, icon) {
+  const c = document.getElementById(containerId);
+  const existing = c.querySelectorAll('.source-item');
+  existing.forEach(e=>e.remove());
+  const emptyEl = document.getElementById(emptyId);
+  if(sources.length === 0){ if(emptyEl) emptyEl.style.display=''; return; }
+  if(emptyEl) emptyEl.style.display='none';
+  sources.forEach(s => {
+    const d = document.createElement('div');
+    d.className = 'source-item';
+    d.innerHTML = `
+      <div class="source-icon">${icon}</div>
+      <div class="source-info">
+        <div class="source-name">${s.name}</div>
+        <div class="source-url">${s.url} · ${s.niche}</div>
+      </div>
+      <span class="badge ${s.active?'badge-green':'badge-muted'}">${s.active?'Active':'Paused'}</span>
+      <div class="source-actions">
+        <button class="btn btn-ghost btn-xs" onclick="toggleSource(${s.id})">⏸</button>
+        <button class="btn btn-danger btn-xs" onclick="removeSource(${s.id})">✕</button>
+      </div>`;
+    c.appendChild(d);
+  });
+}
+
+function toggleSource(id) {
+  const s = STATE.sources.find(x=>x.id===id);
+  if(s) { s.active = !s.active; renderSources(); }
+}
+function removeSource(id) {
+  STATE.sources = STATE.sources.filter(x=>x.id!==id);
+  renderSources();
+  updateBadges();
+}
+
+// ===== ADD PAGE =====
+function addPage() {
+  const name = document.getElementById('new-page-name').value.trim();
+  const pageId = document.getElementById('new-page-id').value.trim();
+  const token = document.getElementById('new-page-token').value.trim();
+  const niche = document.getElementById('new-page-niche').value;
+  if(!name){ alert('Please enter a page name'); return; }
+  if(!pageId){ alert('Please enter a Page ID or username'); return; }
+  if(!token){ alert('Please enter the Page Access Token'); return; }
+  const page = { id: Date.now(), name, pageId, token, niche, followers: 0, postsToday: 0, revenue: 0, active: true };
+  STATE.pages.push(page);
+  document.getElementById('new-page-name').value = '';
+  document.getElementById('new-page-id').value = '';
+  document.getElementById('new-page-token').value = '';
+  renderPages();
+  updateBadges();
+  checkSetupProgress();
+}
+
+function renderPages() {
+  const hasAny = STATE.pages.length > 0;
+  document.getElementById('pages-empty').style.display = hasAny ? 'none' : '';
+  document.getElementById('pages-list').style.display = hasAny ? '' : 'none';
+  if(!hasAny) return;
+  document.getElementById('pages-count-label').textContent = STATE.pages.length;
+  const c = document.getElementById('pages-container');
+  c.innerHTML = '';
+  STATE.pages.forEach(p => {
+    const avatarColor = ['#4f72ff','#8b5cf6','#10b981','#f59e0b','#ef4444','#06b6d4'][p.id%6];
+    const d = document.createElement('div');
+    d.className = 'page-card';
+    d.innerHTML = `
+      <div class="page-avatar" style="background:${avatarColor}22;">${p.niche.charAt(0)}</div>
+      <div class="page-details">
+        <div class="name">${p.name}</div>
+        <div class="handle">ID: ${p.pageId} · ${p.niche}</div>
+        <div class="page-stats">
+          <div class="page-stat">Posts today: <strong>${p.postsToday}</strong></div>
+          <div class="page-stat">Revenue: <strong>$${p.revenue.toFixed(2)}</strong></div>
+          <div class="page-stat" style="color:${p.active?'var(--green)':'var(--red)'};">${p.active?'● Active':'● Paused'}</div>
+        </div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-ghost btn-xs" onclick="togglePage(${p.id})">${p.active?'Pause':'Resume'}</button>
+        <button class="btn btn-danger btn-xs" onclick="removePage(${p.id})">✕ Remove</button>
+      </div>`;
+    c.appendChild(d);
+  });
+}
+
+function togglePage(id) {
+  const p = STATE.pages.find(x=>x.id===id);
+  if(p){ p.active = !p.active; renderPages(); }
+}
+function removePage(id) {
+  STATE.pages = STATE.pages.filter(x=>x.id!==id);
+  renderPages();
+  updateBadges();
+}
+
+// ===== GROUPS =====
+function discoverGroups() {
+  const kw = document.getElementById('group-keyword').value.trim();
+  if(!kw){ alert('Enter a keyword to search for groups'); return; }
+  const fakeGroups = [
+    { name:`USA ${kw} Nation`, members: randomInt(50000,500000), topic: kw },
+    { name:`American ${kw} Community`, members: randomInt(30000,300000), topic: kw },
+    { name:`${kw} Lovers USA 🇺🇸`, members: randomInt(20000,200000), topic: kw },
+    { name:`US ${kw} Daily`, members: randomInt(10000,100000), topic: kw },
+    { name:`The Best ${kw} Group`, members: randomInt(80000,800000), topic: kw },
+    { name:`${kw} Fans United`, members: randomInt(15000,150000), topic: kw },
+    { name:`America's ${kw} Hub`, members: randomInt(25000,250000), topic: kw },
+  ];
+  STATE.pendingGroups = fakeGroups;
+  const c = document.getElementById('group-results-container');
+  c.innerHTML = `<div class="alert alert-success">✅ Found ${fakeGroups.length} groups for "<strong>${kw}</strong>"</div>`;
+  fakeGroups.forEach(g=>{
+    const d = document.createElement('div');
+    d.className='group-card';
+    d.innerHTML=`<div class="group-icon">👥</div><div class="group-info"><div class="group-name">${g.name}</div><div class="group-meta">${fmt(g.members)} members · USA</div></div><span class="badge badge-green">Match</span>`;
+    c.appendChild(d);
+  });
+  openModal('groupResults');
+}
+
+function addAllGroups() {
+  STATE.pendingGroups.forEach(g=>{
+    STATE.groups.push({ id: Date.now()+Math.random(), ...g, active: true });
+  });
+  STATE.pendingGroups = [];
+  closeModal('groupResults');
+  renderGroups();
+  updateBadges();
+}
+
+function renderGroups() {
+  const hasAny = STATE.groups.length>0;
+  document.getElementById('groups-empty').style.display = hasAny?'none':'';
+  document.getElementById('groups-list').style.display = hasAny?'':'none';
+  if(!hasAny) return;
+  document.getElementById('groups-count-label').textContent = STATE.groups.length;
+  const c = document.getElementById('groups-container');
+  c.innerHTML = '';
+  STATE.groups.forEach(g=>{
+    const d = document.createElement('div');
+    d.className = 'group-card';
+    d.innerHTML=`<div class="group-icon">👥</div><div class="group-info"><div class="group-name">${g.name}</div><div class="group-meta">${fmt(g.members)} members · Topic: ${g.topic}</div></div><span class="badge ${g.active?'badge-green':'badge-muted'}">${g.active?'Active':'Off'}</span><div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-xs" onclick="toggleGroup(${g.id})">${g.active?'Pause':'On'}</button><button class="btn btn-danger btn-xs" onclick="removeGroup(${g.id})">✕</button></div>`;
+    c.appendChild(d);
+  });
+}
+function toggleGroup(id){ const g=STATE.groups.find(x=>x.id===id); if(g){g.active=!g.active;renderGroups();} }
+function removeGroup(id){ STATE.groups=STATE.groups.filter(x=>x.id!==id); renderGroups(); updateBadges(); }
+
+// ===== AGENT =====
+function startAgent() {
+  if(STATE.pages.length===0 || STATE.sources.length===0){
+    document.getElementById('agent-no-config').style.display='';
+    return;
+  }
+  document.getElementById('agent-no-config').style.display='none';
+  STATE.agentRunning = true;
+  updateAgentUI();
+  const freqMins = parseInt(document.getElementById('post-freq').value);
+  STATE.nextPostSecs = freqMins * 60;
+  startCountdown();
+  // First immediate scan
+  agentCycle();
+  STATE.agentInterval = setInterval(agentCycle, freqMins * 60 * 1000);
+  showLiveDashboard();
+  addActivity('Agent started! Scanning <strong>'+STATE.sources.length+' sources</strong> for the best US content…', 'var(--green)');
+}
+
+function stopAgent() {
+  STATE.agentRunning = false;
+  clearInterval(STATE.agentInterval);
+  clearInterval(STATE.countdownInterval);
+  document.getElementById('countdown-top').textContent = '--:--';
+  updateAgentUI();
+}
+
+function updateAgentUI(){
+  const running = STATE.agentRunning;
+  const dot = document.getElementById('main-pulse');
+  const label = document.getElementById('agent-status-label');
+  const sub = document.getElementById('agent-status-sub');
+  const badge = document.getElementById('badge-agent');
+  const btnStart = document.getElementById('btn-start-agent');
+  const btnStop = document.getElementById('btn-stop-agent');
+  const bigBadge = document.getElementById('agent-badge-big');
+  dot.className = 'pulse-dot ' + (running?'on':'off');
+  label.textContent = running ? 'Agent Running' : 'Agent Offline';
+  label.className = 'agent-status-label' + (running?'':' off');
+  sub.textContent = running ? '24/7 AUTO MODE' : 'Configure & launch';
+  badge.textContent = running ? 'LIVE' : 'OFF';
+  badge.className = 'nav-badge ' + (running?'green':'red');
+  btnStart.style.display = running ? 'none' : '';
+  btnStop.style.display = running ? '' : 'none';
+  bigBadge.textContent = running ? '● LIVE' : '● OFFLINE';
+  bigBadge.className = 'badge ' + (running?'badge-green':'badge-red');
+}
+
+function showLiveDashboard(){
+  document.getElementById('setup-wizard').style.display='none';
+  document.getElementById('live-dashboard').style.display='';
+  document.getElementById('act-source-count').textContent = STATE.sources.length;
+}
+
+function startCountdown(){
+  clearInterval(STATE.countdownInterval);
+  STATE.countdownInterval = setInterval(()=>{
+    STATE.nextPostSecs = Math.max(0, STATE.nextPostSecs-1);
+    if(STATE.nextPostSecs===0){
+      const freqMins = parseInt(document.getElementById('post-freq').value);
+      STATE.nextPostSecs = freqMins*60;
+    }
+    const m = String(Math.floor(STATE.nextPostSecs/60)).padStart(2,'0');
+    const s = String(STATE.nextPostSecs%60).padStart(2,'0');
+    document.getElementById('countdown-top').textContent = `${m}:${s}`;
+  },1000);
+}
+
+// ===== AGENT CYCLE =====
+const viralTopics = [
+  {topic:"This $9 trick Americans are using to cut their grocery bill in half",emoji:"🛒",score:96},
+  {topic:"Breaking: These 5 American cities are the best for raising a family in 2025",emoji:"🏘️",score:94},
+  {topic:"This photo of a US veteran will restore your faith in humanity",emoji:"🎖️",score:98},
+  {topic:"American grandma's secret recipe has been going viral for weeks",emoji:"🍳",score:91},
+  {topic:"You won't believe what this Texas family found in their backyard",emoji:"😱",score:95},
+  {topic:"This is why America is still the greatest country on Earth",emoji:"🇺🇸",score:97},
+  {topic:"5 things every American should know but never taught in school",emoji:"📚",score:93},
+  {topic:"Heartwarming: This dog walked 50 miles to find his owner",emoji:"🐕",score:96},
+  {topic:"This 80-year-old American man built his dream home in 6 weeks",emoji:"🏡",score:92},
+  {topic:"The real reason US gas prices are about to drop dramatically",emoji:"⛽",score:89},
+];
+const imagePrompts = [
+  "Cinematic hyper-realistic photo of an American family gathered around a dinner table, warm golden light, American flag visible through window, laughing and loving, ultra-detailed 8K photography",
+  "Stunning aerial shot of a small-town American main street at sunset, classic architecture, American flags, warm nostalgic glow, photorealistic 8K",
+  "Breathtaking hyper-realistic image of a US military veteran in uniform reuniting with his family, emotional moment, tears of joy, American flag background",
+  "Ultra-realistic photo of a lush American backyard BBQ party, golden hour light, cheerful diverse family, American flag bunting, delicious food on grill",
+  "Photorealistic image of an American bald eagle in flight over the Grand Canyon at sunrise, majestic, dramatic lighting, ultra-detailed 8K",
+];
+
+function agentCycle() {
+  if(!STATE.agentRunning) return;
+  const t = viralTopics[Math.floor(Math.random()*viralTopics.length)];
+  const imgPrompt = imagePrompts[Math.floor(Math.random()*imagePrompts.length)];
+  const caption = generateCaption(t.topic, t.emoji);
+  const pages = STATE.pages.filter(p=>p.active);
+  if(pages.length===0) return;
+
+  addActivity(`🔍 Scanned sources — found high-engagement topic: <strong>"${t.topic}"</strong>`, 'var(--accent)');
+  setTimeout(()=>{
+    addActivity(`🧠 AI generated hyper-realistic image prompt &amp; viral caption. Score: <strong>${t.score}/100</strong>`, 'var(--accent2)');
+    setTimeout(()=>{
+      // Add to queue
+      const qItem = {
+        id: Date.now(),
+        caption,
+        imagePrompt: imgPrompt,
+        topic: t.topic,
+        emoji: t.emoji,
+        pages: pages.map(p=>p.name),
+        score: t.score,
+        status: 'scheduled',
+        time: new Date(),
+        reach: 0
+      };
+      STATE.queue.unshift(qItem);
+      updateBadges();
+
+      // Simulate posting after a second
+      setTimeout(()=>{
+        qItem.status = 'done';
+        const reach = randomInt(80000, 900000);
+        qItem.reach = reach;
+
+        // Update page stats
+        pages.forEach(p=>{
+          p.postsToday++;
+          const earnedRPM = 3.5 + Math.random()*4;
+          p.revenue += (reach/1000) * earnedRPM / 1000;
+        });
+
+        // Update global stats
+        STATE.stats.posts++;
+        STATE.stats.reach += reach;
+        if(t.score>=90) STATE.stats.viral++;
+        STATE.stats.revenue = STATE.pages.reduce((s,p)=>s+p.revenue,0);
+
+        const isViral = t.score >= 93;
+        addActivity(
+          `${isViral?'🔥':'✅'} Posted <strong>"${t.topic}"</strong> to ${pages.length} pages · ${fmt(reach)} reach ${isViral?'<span class="tag-viral">VIRAL</span>':''}`,
+          isViral?'var(--orange)':'var(--green)'
+        );
+
+        if(STATE.settings.crosspost && STATE.groups.length>0){
+          const groupCount = Math.min(STATE.groups.length, randomInt(3,Math.min(STATE.groups.length,20)));
+          STATE.stats.crosspostCount += groupCount;
+          const extraReach = groupCount * randomInt(10000,50000);
+          STATE.stats.reach += extraReach;
+          addActivity(`👥 Crossposted to <strong>${groupCount} US groups</strong> — +${fmt(extraReach)} extra reach`, 'var(--gold)');
+        }
+
+        updateStatCards();
+        updateAlgoBars(t.score);
+        if(document.getElementById('page-queue').classList.contains('active')) renderQueue();
+        if(document.getElementById('page-pages').classList.contains('active')) renderPages();
+        updateAnalytics();
+        updateRevenue();
+      }, 1500);
+    }, 2000);
+  }, 1500);
+}
+
+function generateCaption(topic, emoji) {
+  const hooks = [
+    `${emoji} ${topic}!\n\nTag someone who NEEDS to see this 👇\n\n💬 Comment "YES" if this surprised you! 🇺🇸`,
+    `😱 ${topic}…\n\nShare this with every American you know! 🔁\n\n💬 Do you agree? Comment below! ⬇️`,
+    `🇺🇸 ${topic}\n\nLike if you're PROUD to be American! ❤️\n\nTag 2 friends who need to see this 👇`,
+    `⚡ ${topic}!\n\nMost people have NO idea about this!\n\n💬 Comment "WOW" if this blew your mind 🤯`,
+    `🔥 ${topic}\n\nGod Bless America! 🇺🇸\n\n💬 Share if you believe in this! ❤️`,
+  ];
+  return hooks[Math.floor(Math.random()*hooks.length)];
+}
+
+// ===== QUEUE =====
+let queueFilter = 'all';
+function filterQueue(f, el) {
+  queueFilter = f;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderQueue();
+}
+function renderQueue() {
+  let items = STATE.queue;
+  if(queueFilter==='scheduled') items = items.filter(i=>i.status==='scheduled');
+  if(queueFilter==='done') items = items.filter(i=>i.status==='done');
+  if(queueFilter==='failed') items = items.filter(i=>i.status==='failed');
+  const hasAny = items.length>0;
+  document.getElementById('queue-empty').style.display = hasAny?'none':'';
+  document.getElementById('queue-list').style.display = hasAny?'':'none';
+  if(!hasAny) return;
+  const c = document.getElementById('queue-container');
+  c.innerHTML = '';
+  items.forEach(q=>{
+    const stClass = {scheduled:'st-sched',done:'st-done',failed:'st-fail',live:'st-live'}[q.status]||'st-sched';
+    const stLabel = q.status.charAt(0).toUpperCase()+q.status.slice(1);
+    const d = document.createElement('div');
+    d.className='queue-item';
+    d.innerHTML=`
+      <div class="queue-thumb">${q.emoji||'📸'}</div>
+      <div class="queue-info">
+        <div class="queue-caption">${q.caption.substring(0,120)}...</div>
+        <div class="queue-meta">
+          <span class="queue-tag ${q.score>=90?'hi':'med'}">Score: ${q.score}/100</span>
+          <span class="queue-tag">Pages: ${q.pages.length}</span>
+          ${q.reach>0?`<span class="queue-tag">Reach: ${fmt(q.reach)}</span>`:''}
+          <span class="queue-tag">US Optimized ✓</span>
+          <span class="queue-status ${stClass}">${stLabel}</span>
+        </div>
+      </div>`;
+    c.appendChild(d);
+  });
+}
+function clearDonePosts(){ STATE.queue = STATE.queue.filter(q=>q.status!=='done'); renderQueue(); updateBadges(); }
+
+// ===== POST NOW =====
+function openModal(name) {
+  if(name==='postNow') {
+    const hasSetup = STATE.pages.length>0 && STATE.sources.length>0;
+    document.getElementById('post-now-needs-setup').style.display = hasSetup?'none':'';
+    document.getElementById('post-now-form').style.display = hasSetup?'':'none';
+    // Populate page chips
+    const row = document.getElementById('modal-page-chips');
+    row.innerHTML = '';
+    if(STATE.pages.length===0){
+      row.innerHTML='<span style="font-size:12px;color:var(--muted);">No pages connected yet</span>';
+    } else {
+      STATE.pages.forEach(p=>{
+        const c = document.createElement('div');
+        c.className='chip active';
+        c.textContent=p.name;
+        c.onclick=()=>c.classList.toggle('active');
+        row.appendChild(c);
+      });
+    }
+  }
+  document.getElementById('modal-'+name).classList.add('open');
+}
+function closeModal(name){ document.getElementById('modal-'+name).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+function runPost() {
+  const chips = document.getElementById('modal-page-chips').querySelectorAll('.chip.active');
+  if(chips.length===0){ alert('Select at least one page'); return; }
+  const btn = document.getElementById('btn-generate-post');
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating…';
+  setTimeout(()=>{
+    const t = viralTopics[Math.floor(Math.random()*viralTopics.length)];
+    const pageNames = Array.from(chips).map(c=>c.textContent);
+    const reach = randomInt(200000,900000);
+    const groups = STATE.groups.filter(g=>g.active).length;
+    closeModal('postNow');
+    btn.disabled = false;
+    btn.innerHTML = '🚀 Generate &amp; Post';
+    document.getElementById('post-success-msg').textContent = `Your AI post has been published to ${pageNames.length} page${pageNames.length>1?'s':''} with viral hooks and a hyper-realistic image.`;
+    document.getElementById('post-success-reach').innerHTML = `📊 Projected reach: <strong>${fmt(reach)}–${fmt(reach*2)}</strong> in the first 2 hours · Algorithm score: <strong>${t.score}/100</strong>${groups>0?`<br>👥 Queued for crosspost to <strong>${groups} groups</strong>`:''}`;
+    openModal('postSuccess');
+
+    // Actually add to queue
+    const qItem = {id:Date.now(),caption:generateCaption(t.topic,t.emoji),imagePrompt:'AI Generated',topic:t.topic,emoji:t.emoji,pages:pageNames,score:t.score,status:'done',time:new Date(),reach};
+    STATE.queue.unshift(qItem);
+    pageNames.forEach(name=>{
+      const p = STATE.pages.find(x=>x.name===name);
+      if(p){ p.postsToday++; p.revenue+=(reach/1000)*4/1000; }
+    });
+    STATE.stats.posts++; STATE.stats.reach+=reach;
+    if(t.score>=90) STATE.stats.viral++;
+    STATE.stats.revenue = STATE.pages.reduce((s,p)=>s+p.revenue,0);
+    updateStatCards(); updateBadges(); updateRevenue();
+  }, 1800);
+}
+
+// ===== GENERATE PREVIEW =====
+function generatePreview() {
+  const area = document.getElementById('ai-preview-area');
+  area.innerHTML = `<div style="text-align:center;padding:30px;"><div class="loader" style="width:28px;height:28px;border-width:3px;margin:0 auto 12px;"></div><div style="font-size:13px;color:var(--muted2);">AI is analyzing your sources &amp; generating content…</div></div>`;
+  setTimeout(()=>{
+    const t = viralTopics[Math.floor(Math.random()*viralTopics.length)];
+    const img = imagePrompts[Math.floor(Math.random()*imagePrompts.length)];
+    const caption = generateCaption(t.topic, t.emoji);
+    area.innerHTML = `
+      <div class="grid-2" style="margin-bottom:0;">
+        <div class="ai-preview-box">
+          <div style="font-size:10.5px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">🖼 AI Image Prompt</div>
+          <div style="font-size:12.5px;color:var(--muted2);line-height:1.7;">${img}</div>
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="queue-tag hi">Viral Score: ${t.score}</span>
+            <span class="queue-tag">Photorealistic</span>
+            <span class="queue-tag">US Optimized ✓</span>
+          </div>
+        </div>
+        <div class="ai-preview-box">
+          <div style="font-size:10.5px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">✍️ AI Caption (Viral Rewrite)</div>
+          <div style="font-size:12.5px;color:var(--muted2);line-height:1.8;white-space:pre-line;">${caption}</div>
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="queue-tag hi">Engagement: ${t.score-2}%</span>
+            <span class="queue-tag">Hooks: 3 ✓</span>
+            <span class="queue-tag">CTA: ✓</span>
+          </div>
+        </div>
+      </div>`;
+  }, 2000);
+}
+
+// ===== SAVE SETTINGS =====
+function saveSettings() {
+  STATE.settings.anthropicKey = document.getElementById('setting-anthropic-key').value;
+  STATE.settings.fbAppId = document.getElementById('setting-fb-app-id').value;
+  STATE.settings.fbSecret = document.getElementById('setting-fb-secret').value;
+  STATE.settings.imageKey = document.getElementById('setting-image-key').value;
+  STATE.settings.minScore = parseInt(document.getElementById('setting-min-score').value)||70;
+  STATE.settings.promptAdd = document.getElementById('setting-prompt-add').value;
+  // Save to localStorage
+  try { localStorage.setItem('vf_settings', JSON.stringify(STATE.settings)); } catch(e){}
+  showToast('✅ Settings saved!');
+  checkSetupProgress();
+}
+
+// ===== ACTIVITY FEED =====
+function addActivity(html, color) {
+  const feed = document.getElementById('activity-feed');
+  if(!feed) return;
+  const now = new Date();
+  const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  const d = document.createElement('div');
+  d.className = 'activity-item';
+  d.innerHTML = `<div class="activity-dot" style="background:${color||'var(--accent)'}"></div><div><div class="activity-text">${html}</div><div class="activity-time">${timeStr}</div></div>`;
+  // Keep latest first
+  feed.insertBefore(d, feed.firstChild);
+  // Trim to 10 items
+  while(feed.children.length > 10) feed.removeChild(feed.lastChild);
+}
+
+// ===== STAT CARDS =====
+function updateStatCards() {
+  const s = STATE.stats;
+  document.getElementById('stat-revenue').textContent = '$'+s.revenue.toFixed(0);
+  document.getElementById('stat-reach').textContent = fmt(s.reach);
+  document.getElementById('stat-posts').textContent = s.posts;
+  document.getElementById('stat-viral').textContent = s.viral;
+  document.getElementById('stat-revenue-sub').textContent = s.revenue > 0 ? `+${((s.revenue/30)*12).toFixed(0)}/yr projected` : 'Add pages to start earning';
+  document.getElementById('stat-reach-sub').textContent = s.posts > 0 ? `From ${s.posts} posts total` : 'No posts yet';
+  document.getElementById('stat-posts-sub').textContent = STATE.agentRunning ? '100% auto-posted' : 'Agent not running';
+  document.getElementById('stat-viral-sub').textContent = s.viral > 0 ? `${Math.round((s.viral/Math.max(1,s.posts))*100)}% viral rate` : '—';
+  document.getElementById('today-revenue').textContent = '$'+(s.revenue*0.14).toFixed(2);
+}
+
+function updateAlgoBars(score) {
+  const el = document.getElementById('algo-score');
+  if(el) el.textContent = score;
+  const emotion = Math.min(100, score + randomInt(-3,5));
+  const us = Math.min(100, score + randomInt(-2,3));
+  const share = Math.min(100, score - randomInt(2,8));
+  const comment = Math.min(100, score + randomInt(-1,4));
+  setBar('bar-emotion', 'bar-emotion-fill', emotion);
+  setBar('bar-us', 'bar-us-fill', us);
+  setBar('bar-share', 'bar-share-fill', share);
+  setBar('bar-comment', 'bar-comment-fill', comment);
+}
+
+function setBar(labelId, fillId, val){
+  const l = document.getElementById(labelId);
+  const f = document.getElementById(fillId);
+  if(l) l.textContent = val+'%';
+  if(f) f.style.width = val+'%';
+}
+
+// ===== ANALYTICS =====
+function updateAnalytics() {
+  const s = STATE.stats;
+  const hasData = s.posts > 0;
+  document.getElementById('analytics-empty').style.display = hasData?'none':'';
+  document.getElementById('analytics-live').style.display = hasData?'':'none';
+  if(!hasData) return;
+  document.getElementById('an-impressions').textContent = fmt(s.reach*2.4|0);
+  document.getElementById('an-engage').textContent = (2.5+Math.random()*3).toFixed(1)+'%';
+  document.getElementById('an-viral').textContent = s.viral;
+  document.getElementById('an-groups').textContent = s.crosspostCount;
+  // algo bars
+  const sc = 85+randomInt(0,12);
+  setBar('an-emotion','an-emotion-bar', Math.min(100,sc+randomInt(-3,5)));
+  setBar('an-us','an-us-bar', Math.min(100,sc+randomInt(-2,4)));
+  setBar('an-share','an-share-bar', Math.min(100,sc-randomInt(2,9)));
+  setBar('an-cbait','an-cbait-bar', Math.min(100,sc+randomInt(-1,5)));
+  document.getElementById('an-emotion').textContent = (Math.min(100,sc+randomInt(-3,5)))+'%';
+  document.getElementById('an-us').textContent = (Math.min(100,sc+randomInt(-2,4)))+'%';
+  document.getElementById('an-share').textContent = (Math.min(100,sc-randomInt(2,9)))+'%';
+  document.getElementById('an-cbait').textContent = (Math.min(100,sc+randomInt(-1,5)))+'%';
+  // Top posts
+  const c = document.getElementById('top-posts-container');
+  c.innerHTML = '';
+  STATE.queue.filter(q=>q.status==='done').slice(0,5).forEach(q=>{
+    const d = document.createElement('div');
+    d.className='activity-item';
+    d.innerHTML=`<div class="activity-dot" style="background:var(--green)"></div><div><div class="activity-text" style="font-size:12px;">${q.emoji} <strong>${q.topic.substring(0,50)}…</strong></div><div class="activity-time">Reach: ${fmt(q.reach)} · Score: ${q.score}/100</div></div>`;
+    c.appendChild(d);
+  });
+}
+
+// ===== REVENUE =====
+function updateRevenue() {
+  const s = STATE.stats;
+  const hasData = s.revenue > 0;
+  document.getElementById('revenue-empty').style.display = hasData?'none':'';
+  document.getElementById('revenue-live').style.display = hasData?'':'none';
+  if(!hasData) return;
+  document.getElementById('rv-today').textContent = '$'+(s.revenue*0.14).toFixed(2);
+  document.getElementById('rv-week').textContent = '$'+(s.revenue).toFixed(2);
+  document.getElementById('rv-month').textContent = '$'+(s.revenue*4.3).toFixed(2);
+  document.getElementById('rv-projected').textContent = '$'+(s.revenue*4.3*1.2).toFixed(0);
+  const c = document.getElementById('revenue-by-page');
+  c.innerHTML = '';
+  STATE.pages.forEach(p=>{
+    const d = document.createElement('div');
+    d.className='rev-row';
+    d.innerHTML=`<span class="rev-label">${p.name}</span><span class="rev-value">$${p.revenue.toFixed(2)}</span>`;
+    c.appendChild(d);
+  });
+}
+
+// ===== BADGES =====
+function updateBadges() {
+  document.getElementById('badge-sources').textContent = STATE.sources.length;
+  document.getElementById('badge-pages').textContent = STATE.pages.length;
+  document.getElementById('badge-groups').textContent = STATE.groups.length;
+  const pending = STATE.queue.filter(q=>q.status==='scheduled').length;
+  document.getElementById('badge-queue').textContent = STATE.queue.length;
+  // Change badge class based on count
+  ['badge-sources','badge-pages','badge-groups'].forEach(id=>{
+    const el = document.getElementById(id);
+    const n = parseInt(el.textContent);
+    el.className = 'nav-badge ' + (n>0?'green':'muted');
+  });
+}
+
+// ===== SETUP PROGRESS =====
+function checkSetupProgress() {
+  const hasPages = STATE.pages.length>0;
+  const hasSources = STATE.sources.length>0;
+  const hasKey = STATE.settings.anthropicKey.length>5 || STATE.settings.fbAppId.length>2;
+  // Update step UI
+  updateStep('step1-num','step1-text', hasPages, 'Connect your Facebook pages', '✓ Pages connected');
+  updateStep('step2-num','step2-text', hasSources, 'Add content sources', '✓ Sources added');
+}
+function updateStep(numId, textId, done, orig, doneText){
+  const num = document.getElementById(numId);
+  const text = document.getElementById(textId);
+  if(!num||!text) return;
+  if(done){
+    num.style.background='rgba(16,185,129,.15)';
+    num.style.color='var(--green)';
+    num.textContent='✓';
+    text.textContent=doneText;
+  }
+}
+
+// ===== FB OAUTH (DEMO) =====
+function fbOAuth(){
+  const appId = STATE.settings.fbAppId || document.getElementById('setting-fb-app-id').value;
+  if(!appId){ alert('Please save your Facebook App ID in Settings first.'); return; }
+  closeModal('fbLogin');
+  showToast('📘 Facebook OAuth flow would open here. In production, redirect to:\nhttps://www.facebook.com/dialog/oauth?client_id='+appId+'&redirect_uri=YOUR_REDIRECT&scope=pages_manage_posts,publish_to_groups');
+}
+
+// ===== TOAST =====
+function showToast(msg){
+  const t = document.createElement('div');
+  t.style.cssText='position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--green);color:var(--text);padding:12px 18px;border-radius:var(--radius-sm);font-size:13px;z-index:9999;max-width:340px;line-height:1.5;box-shadow:var(--shadow);white-space:pre-line;';
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 4000);
+}
+
+// ===== UTILS =====
+function fmt(n){ if(n>=1000000) return (n/1000000).toFixed(1)+'M'; if(n>=1000) return (n/1000).toFixed(1)+'K'; return n.toString(); }
+function randomInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+// ===== LOAD SAVED SETTINGS =====
+try {
+  const saved = localStorage.getItem('vf_settings');
+  if(saved){
+    const parsed = JSON.parse(saved);
+    Object.assign(STATE.settings, parsed);
+    if(STATE.settings.anthropicKey) document.getElementById('setting-anthropic-key').value = STATE.settings.anthropicKey;
+    if(STATE.settings.fbAppId) document.getElementById('setting-fb-app-id').value = STATE.settings.fbAppId;
+    if(STATE.settings.fbSecret) document.getElementById('setting-fb-secret').value = STATE.settings.fbSecret;
+    if(STATE.settings.imageKey) document.getElementById('setting-image-key').value = STATE.settings.imageKey;
+    if(STATE.settings.minScore) document.getElementById('setting-min-score').value = STATE.settings.minScore;
+    if(STATE.settings.promptAdd) document.getElementById('setting-prompt-add').value = STATE.settings.promptAdd;
+  }
+} catch(e){}
+
+// Init badges
+updateBadges();
+checkSetupProgress();
+</script>
+</body>
+</html>
